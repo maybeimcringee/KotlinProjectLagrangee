@@ -58,7 +58,22 @@ class SizeInfo(
         yMin += needToCutOut
         yMax -= needToCutOut
     }
-    fun zoomOut(position: Offset, coefficient: Double = 1.05){
+
+    fun zoomOut(position: Offset, coefficient: Double = 1.1){
+        zoom(position, coefficient)
+    }
+    fun zoomIn(position: Offset, coefficient: Double = 0.9){
+        zoom(position, coefficient)
+    }
+    // точка под курсором остается на месте, а границы приближаются к ней или отдаляются
+    fun zoom(position: Offset, coefficient: Double){
+        val center = ScreenPoint(position).toCartesianPoint(this)
+        xMin = center.x - (center.x - xMin)*coefficient
+        xMax = center.x + (xMax - center.x)*coefficient
+        yMin = center.y - (center.y - yMin)*coefficient
+        yMax = center.y + (yMax - center.y)*coefficient
+    }
+    /*fun zoomOut(position: Offset, coefficient: Double = 1.05){
         val centerX = newCenter(width, position.x, coefficient)
         val centerY = newCenter(height, position.y, coefficient)
         zoom(Offset(centerX,centerY), coefficient)
@@ -91,7 +106,7 @@ class SizeInfo(
         yMax = centerCP.y + yLengthNew/2
 
     }
-    /*width = (xMin - xMax).toFloat()
+    width = (xMin - xMax).toFloat()
     height = (yMin - yMax).toFloat()
     val xs = (position.x - xMin)/(xMax - xMin)
     val ys = (position.y - yMin)/(yMax - yMin)

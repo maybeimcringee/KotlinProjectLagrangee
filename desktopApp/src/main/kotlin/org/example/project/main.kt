@@ -10,7 +10,8 @@ fun main() = application {
     ) {
         //LagrangeApp()
         //IntegrationApp()
-        //SplineApp()
-        Mandelbrot()
+        //SplineApp() Mandelbrot()
+        JuliaApp()
     }
 }
+
