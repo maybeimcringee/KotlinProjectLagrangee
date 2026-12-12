@@ -3,7 +3,9 @@ package org.example.project
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import kotlin.div
 
 class SizeInfo(
      xMin: Double,  xMax: Double,
@@ -56,4 +58,45 @@ class SizeInfo(
         yMin += needToCutOut
         yMax -= needToCutOut
     }
+    fun zoomOut(position: Offset, coefficient: Double = 1.05){
+        val centerX = newCenter(width, position.x, coefficient)
+        val centerY = newCenter(height, position.y, coefficient)
+        zoom(Offset(centerX,centerY), coefficient)
+
+    }
+    fun newCenter(size:Float, positionXY: Float, coefficient: Double): Float {
+        val sizeNew = size * coefficient
+        var center = positionXY
+        if (positionXY < sizeNew/2) {
+            center = (sizeNew/2).toFloat()
+        }
+        if (positionXY < size - sizeNew/2) {
+            center = (size - sizeNew/2).toFloat()
+        }
+        return center
+    }
+    fun zoomIn(position: Offset, coefficient: Double=0.95){
+      val centerX = newCenter(width, position.x, coefficient)
+      val centerY = newCenter(height, position.y, coefficient)
+      zoom(Offset(centerX,centerY), coefficient)
+    }
+    fun zoom(center: Offset, coefficient: Double){
+        val centerCP = ScreenPoint(center).toCartesianPoint(this)
+        val xLengthNew = (xMax - xMin)*coefficient
+        val yLengthNew = (yMax - yMin)*coefficient
+
+        xMin = centerCP.x - xLengthNew/2
+        xMax = centerCP.x + xLengthNew/2
+        yMin = centerCP.y - yLengthNew/2
+        yMax = centerCP.y + yLengthNew/2
+
+    }
+    /*width = (xMin - xMax).toFloat()
+    height = (yMin - yMax).toFloat()
+    val xs = (position.x - xMin)/(xMax - xMin)
+    val ys = (position.y - yMin)/(yMax - yMin)
+    xMin = position.x - xs*(width*k)
+    xMax = xMin + width*k
+    yMin = position.y - ys*(height*k)
+    yMax = yMin + height*k*/
 }

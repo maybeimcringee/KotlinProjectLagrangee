@@ -1,5 +1,9 @@
 package org.example.project
 
+import kotlin.math.abs
+import kotlinproject.shared.generated.resources.Res
+import javafx.scene.input.KeyCode.R
+import kotlin.math.max
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -20,9 +24,14 @@ import kotlin.math.cos
 import androidx.compose.runtime.*
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.ui.tooling.preview.Preview
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.painterResource
+
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalMaterial3Api::class)
 @Composable
 @Preview
@@ -47,6 +56,7 @@ fun IntegrationApp() {
                 //drawRightRectangles(this, sizeInfo)
                 //drawCenteredRectangles(this, sizeInfo)
                 //drawTrapeze(this, sizeInfo)
+                drawUpperSumDarbouxCoroutine(this, sizeInfo)
             }
 
         }
@@ -143,6 +153,43 @@ fun drawTrapeze(drawScope: DrawScope, sizeInfo: SizeInfo) {
     }
 }
 
+fun drawUpperSumDarboux(drawScope: DrawScope, sizeInfo: SizeInfo, left: Int, right: Int) {
+    val s = 30
+    val dp0sp = CartesianPoint(0.0, 0.0).toScreenPoint(sizeInfo)
+    for (i in 0 until drawScope.size.width.toInt() step s) {
+        val functionPoint = ScreenPoint(i.toFloat(), findMaxPoint(i.toFloat(), (i+s).toFloat(),sizeInfo)).toOffset()
+        drawScope.drawRect(
+            color = Color(red = 0xFF, green = 0x00, blue = 0x00, alpha = 0x88),
+            topLeft = functionPoint,
+            size = Size(width = s.toFloat(), height = dp0sp.y - functionPoint.y )
+        )
+    }
+}
+
+fun findMaxPoint(left: Float, right: Float,sizeInfo: SizeInfo): Float {
+    var maxPoint = screenPointFunction(sizeInfo, left).y
+    for (i in left.toInt() until right.toInt()) {
+        val functionPoint = screenPointFunction(sizeInfo, i.toFloat()).y
+        if (maxPoint > functionPoint) {
+            maxPoint = functionPoint
+        }
+    }
+    return maxPoint
+}
+fun drawUpperSumDarbouxCoroutine(drawScope: DrawScope, sizeInfo: SizeInfo) {
+    val n = 4
+    runBlocking {
+        for (i in 1 until n){
+            launch {
+                drawUpperSumDarboux(
+                    drawScope,
+                    sizeInfo,
+                    (i*sizeInfo.width/n).toInt(),
+                    ((i+1)*sizeInfo.width/n).toInt())
+            }
+        }
+    }
+}
 
 @Composable
 fun resizeIntegration(sizeInfo: SizeInfo){
